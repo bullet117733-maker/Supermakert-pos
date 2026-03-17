@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supermarket POS System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="pos-container">
+        <!-- Header -->
+        <header class="pos-header">
+            <div class="store-info">
+                <h1><i class="fas fa-store"></i> SuperMart POS</h1>
+                <div class="cashier-info">
+                    <span>Cashier: John Doe</span>
+                    <span id="current-time"></span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="new-sale-btn" class="btn-primary">
+                    <i class="fas fa-plus"></i> New Sale
+                </button>
+                <button id="logout-btn" class="btn-secondary">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <div class="pos-main">
+            <!-- Left Panel - Product Search & Categories -->
+            <div class="left-panel">
+                <div class="search-section">
+                    <div class="search-bar">
+                        <input type="text" id="product-search" placeholder="Search products by name or barcode...">
+                        <button id="search-btn"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+
+                <div class="categories-section">
+                    <h3>Categories</h3>
+                    <div class="category-buttons" id="category-buttons">
+                        <button class="category-btn active" data-category="all">All</button>
+                        <!-- Categories will be loaded dynamically -->
+                    </div>
+                </div>
+
+                <div class="products-section">
+                    <h3>Products</h3>
+                    <div class="products-grid" id="products-grid">
+                        <!-- Products will be loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Panel - Cart -->
+            <div class="center-panel">
+                <div class="cart-header">
+                    <h3>Current Sale</h3>
+                    <div class="cart-info">
+                        <span id="item-count">0 items</span>
+                    </div>
+                </div>
+
+                <div class="cart-items" id="cart-items">
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>No items in cart</p>
+                        <p>Scan or search for products to add</p>
+                    </div>
+                </div>
+
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax (8.5%):</span>
+                        <span id="tax">$0.00</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total:</span>
+                        <span id="total">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Payment & Actions -->
+            <div class="right-panel">
+                <div class="payment-section">
+                    <h3>Payment</h3>
+
+                    <div class="payment-methods">
+                        <button class="payment-btn active" data-method="cash">
+                            <i class="fas fa-money-bill-wave"></i> Cash
+                        </button>
+                        <button class="payment-btn" data-method="card">
+                            <i class="fas fa-credit-card"></i> Card
+                        </button>
+                        <button class="payment-btn" data-method="digital">
+                            <i class="fas fa-mobile-alt"></i> Digital
+                        </button>
+                    </div>
+
+                    <div class="amount-section">
+                        <label for="tendered-amount">Amount Tendered:</label>
+                        <input type="number" id="tendered-amount" step="0.01" min="0">
+                    </div>
+
+                    <div class="change-section">
+                        <label>Change:</label>
+                        <span id="change-amount">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="hold-sale-btn" class="btn-secondary">
+                        <i class="fas fa-pause"></i> Hold Sale
+                    </button>
+                    <button id="discount-btn" class="btn-warning">
+                        <i class="fas fa-percent"></i> Discount
+                    </button>
+                    <button id="void-item-btn" class="btn-danger">
+                        <i class="fas fa-times"></i> Void Item
+                    </button>
+                    <button id="complete-sale-btn" class="btn-success">
+                        <i class="fas fa-check"></i> Complete Sale
+                    </button>
+                </div>
+
+                <div class="quick-actions">
+                    <h4>Quick Actions</h4>
+                    <div class="quick-buttons">
+                        <button class="quick-btn" data-action="products">
+                            <i class="fas fa-boxes"></i> Products
+                        </button>
+                        <button class="quick-btn" data-action="inventory">
+                            <i class="fas fa-warehouse"></i> Inventory
+                        </button>
+                        <button class="quick-btn" data-action="reports">
+                            <i class="fas fa-chart-bar"></i> Reports
+                        </button>
+                        <button class="quick-btn" data-action="customers">
+                            <i class="fas fa-users"></i> Customers
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="product-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Product to Cart</h2>
+                <button class="close-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="product-details" id="product-details">
+                    <!-- Product details will be loaded here -->
+                </div>
+                <div class="quantity-controls">
+                    <label for="product-quantity">Quantity:</label>
+                    <div class="quantity-input">
+                        <button id="decrease-qty">-</button>
+                        <input type="number" id="product-quantity" value="1" min="1">
+                        <button id="increase-qty">+</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="add-to-cart-btn" class="btn-primary">Add to Cart</button>
+                <button class="close-modal btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/pos.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt - Super Mart</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.2;
+            margin: 0;
+            padding: 10px;
+            max-width: 300px;
+            background: white;
+        }
+
+        .receipt {
+            text-align: center;
+        }
+
+        .header {
+            border-bottom: 1px dashed #000;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .store-name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .store-info {
+            font-size: 10px;
+            color: #666;
+        }
+
+        .sale-info {
+            text-align: left;
+            margin: 10px 0;
+            font-size: 11px;
+        }
+
+        .items {
+            margin: 15px 0;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 11px;
+        }
+
+        .item-name {
+            flex: 1;
+            text-align: left;
+        }
+
+        .item-qty {
+            width: 30px;
+            text-align: center;
+        }
+
+        .item-price {
+            width: 60px;
+            text-align: right;
+        }
+
+        .divider {
+            border-top: 1px dashed #000;
+            margin: 10px 0;
+        }
+
+        .totals {
+            text-align: right;
+            margin: 10px 0;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+            font-size: 11px;
+        }
+
+        .total {
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .payment-info {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 11px;
+        }
+
+        .footer {
+            text-align: center;
+            border-top: 1px dashed #000;
+            padding-top: 10px;
+            margin-top: 10px;
+            font-size: 10px;
+            color: #666;
+        }
+
+        .barcode {
+            text-align: center;
+            margin: 10px 0;
+            font-family: 'Libre Barcode 39', 'Courier New', monospace;
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="receipt">
+        <div class="header">
+            <div class="store-name">SUPER MART</div>
+            <div class="store-info">
+                123 Main Street<br>
+                City, State 12345<br>
+                Phone: (555) 123-4567
+            </div>
+        </div>
+
+        <div class="sale-info">
+            <div><strong>Sale ID:</strong> <span id="sale-id">#{{ sale_id }}</span></div>
+            <div><strong>Date:</strong> <span id="sale-date">{{ sale_date }}</span></div>
+            <div><strong>Cashier:</strong> <span id="cashier">System</span></div>
+            <div><strong>Payment:</strong> <span id="payment-method">{{ payment_method }}</span></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="items">
+            <div class="item header">
+                <div class="item-name"><strong>Item</strong></div>
+                <div class="item-qty"><strong>Qty</strong></div>
+                <div class="item-price"><strong>Price</strong></div>
+            </div>
+            <div class="divider"></div>
+
+            {% for item in items %}
+            <div class="item">
+                <div class="item-name">{{ item.product_name }}</div>
+                <div class="item-qty">{{ item.quantity }}</div>
+                <div class="item-price">${{ "%.2f"|format(item.total_price) }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="totals">
+            <div class="total-row">
+                <span>Subtotal:</span>
+                <span>${{ "%.2f"|format(subtotal) }}</span>
+            </div>
+            <div class="total-row">
+                <span>Tax (8.5%):</span>
+                <span>${{ "%.2f"|format(tax) }}</span>
+            </div>
+            <div class="total-row total">
+                <span>TOTAL:</span>
+                <span>${{ "%.2f"|format(total) }}</span>
+            </div>
+        </div>
+
+        {% if payment_method == 'cash' %}
+        <div class="payment-info">
+            <div><strong>PAID BY CASH</strong></div>
+            <div>Tendered: ${{ "%.2f"|format(tendered) }}</div>
+            <div>Change: ${{ "%.2f"|format(change) }}</div>
+        </div>
+        {% else %}
+        <div class="payment-info">
+            <div><strong>PAID BY {{ payment_method|upper }}</strong></div>
+        </div>
+        {% endif %}
+
+        <div class="divider"></div>
+
+        <div class="footer">
+            <div>Thank you for shopping with us!</div>
+            <div>Please come again</div>
+            <div style="margin-top: 10px; font-size: 9px;">
+                {{ current_time }}
+            </div>
+        </div>
+
+        <!-- Optional barcode -->
+        <div class="barcode" style="display: none;">
+            *{{ sale_id }}*
+        </div>
+    </div>
+
+    <script>
+        // Auto-print when loaded
+        window.onload = function() {
+            window.print();
+        };
+
+        // Close window after printing (optional)
+        window.onafterprint = function() {
+            // window.close(); // Uncomment to close after printing
+        };
+    </script>
+</body>
+</html>
